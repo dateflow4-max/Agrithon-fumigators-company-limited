@@ -1,0 +1,6 @@
+{
+  "name": "Agrithon Fumigators & Agro-Services",
+  "description": "Professional fumigation, soil testing, cleaning & cesspool emptying, veterinary services, and agro inputs supply.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,19 @@
+IMAGE PROMPTS: Agrithon five services
+=====================================
+
+Use any image tool (ChatGPT, Gemini, Canva, Midjourney). Set the size to portrait 4:5, for example 1600 x 2000 pixels. Save each result into the images/ folder with the exact file name shown. The page uses a photo automatically once the file exists, and keeps the colour card until then.
+
+1. fumigation.jpg
+   Professional pest control technician in protective overalls and a mask spraying fumigation fog inside a clean warehouse, natural daylight, realistic documentary photo, East African setting, no text, no logos, 4:5 portrait
+
+2. soil-testing.jpg
+   Agronomist on a green farm field pushing a metal soil auger and filling labelled sample bags, crops in the background, natural light, realistic photo, East African farm, no text, no logos, 4:5 portrait
+
+3. cleaning-cesspool.jpg
+   Two workers in protective gear beside a vacuum tanker truck at a home compound, hoses connected to a cesspit, clean and professional, realistic photo, East African setting, no text, no logos, 4:5 portrait
+
+4. veterinary.jpg
+   Veterinary officer with a stethoscope examining a cow on a farm in soft morning light, realistic photo, East African countryside, no text, no logos, 4:5 portrait
+
+5. agro-inputs.jpg
+   Farmer holding a bag of fertiliser and seed packets in a rural agro-input shop with shelves of supplies behind, warm natural light, realistic photo, East African setting, no text, no logos, 4:5 portrait

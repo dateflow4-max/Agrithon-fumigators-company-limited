@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brand · Showcase, sell and acquire</title>
+<meta name="claude:search" content="A scroll-driven marketplace landing page with a typed hero, fanning cards, reveal animations, a sticky horizontal section, marquee bands and pricing tiers. Clean off-white design with bold black type and colorful art placeholders.">
+<style>
+:root{--bg:#f4f4f1;--ink:#111;--muted:#6b6b66;--line:rgba(0,0,0,.08);--accent:#ff5a36;--yellow:#e6f25c;--ease:cubic-bezier(.2,.7,.1,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased;line-height:1.5}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+
+/* scroll progress */
+.progress{position:fixed;top:0;left:0;right:0;height:3px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);z-index:70}
+
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;justify-content:space-between;padding:22px 48px;transition:background .45s,backdrop-filter .45s,padding .45s,box-shadow .45s}
+nav.scrolled{padding:14px 48px;background:rgba(244,244,241,.72);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);box-shadow:0 1px 0 var(--line)}
+.logo{font-weight:700;font-size:19px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.logo i{width:18px;height:18px;border-radius:50%;background:conic-gradient(var(--accent),var(--yellow),#2a3cff,var(--accent))}
+.links{display:flex;gap:30px;font-size:14px;color:var(--muted)}
+.links a{position:relative;transition:color .3s}
+.links a::after{content:"";position:absolute;left:0;bottom:-4px;width:0;height:1px;background:var(--ink);transition:width .4s var(--ease)}
+.links a:hover{color:var(--ink)}
+.links a:hover::after{width:100%}
+.navr{display:flex;gap:10px}
+
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;background:var(--ink);color:#fff;font-size:14px;font-weight:500;border:0;cursor:pointer;transition:transform .35s var(--ease),background .3s,box-shadow .35s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.btn.ghost:hover{background:var(--ink);color:#fff}
+
+/* type */
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+h1,h2,h3{font-weight:600;letter-spacing:-.035em;line-height:1.02}
+h1{font-size:clamp(44px,7vw,96px)}
+h2{font-size:clamp(38px,5.4vw,74px)}
+h3{font-size:22px;letter-spacing:-.01em}
+.lede{font-size:18px;color:var(--muted);max-width:460px}
+.muted{color:var(--muted)}
+.split span{display:inline-block;opacity:0;transform:translateY(.6em);filter:blur(6px);transition:opacity .8s var(--ease),transform .8s var(--ease),filter .8s var(--ease);transition-delay:calc(var(--i)*40ms)}
+.split.in span{opacity:1;transform:none;filter:none}
+.typed::after{content:"";display:inline-block;width:3px;height:.85em;background:var(--ink);margin-left:4px;vertical-align:-.08em;animation:blink 1s steps(1) infinite}
+.typed.done::after{display:none}
+@keyframes blink{50%{opacity:0}}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(48px);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease);transition-delay:var(--d,0ms)}
+.reveal.in{opacity:1;transform:none}
+.fade{opacity:0;transition:opacity 1.2s var(--ease) var(--d,0ms)}
+.fade.in{opacity:1}
+
+/* art placeholder */
+.art{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(circle at var(--px,30%) var(--py2,30%),var(--a),transparent 55%),linear-gradient(160deg,var(--b),var(--c));box-shadow:0 24px 60px rgba(0,0,0,.16)}
+.art::after{content:attr(data-tag);position:absolute;left:14px;bottom:12px;font-size:12px;color:rgba(255,255,255,.9);letter-spacing:.04em}
+
+/* hero */
+.hero{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:40px;padding:140px 48px 80px;position:relative;overflow:hidden}
+.hero .copy{position:relative;z-index:2}
+.hero .stage{position:relative;height:620px}
+.card{position:absolute;left:50%;top:50%;width:200px;height:260px;margin:-130px 0 0 -100px;transition:transform 1.6s var(--ease),opacity 1s;transform:translate3d(0,0,0) rotate(0deg) scale(.9);opacity:0;will-change:transform}
+.card.show{opacity:1}
+.card.fan{transform:translate3d(var(--x),calc(var(--y) + var(--py,0px)),0) rotate(var(--r)) scale(1)}
+.card.float{transform:translate3d(0,var(--py,0px),0) rotate(var(--r,0deg))}
+.card .art{width:100%;height:100%}
+.hero .ctas{display:flex;gap:12px;margin-top:36px}
+.hero .meta{margin-top:40px;display:flex;gap:28px;font-size:13px;color:var(--muted)}
+.hero .meta b{display:block;font-size:26px;color:var(--ink);font-weight:600;letter-spacing:-.02em}
+.scrollcue{position:absolute;bottom:32px;left:48px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:10px}
+.scrollcue::before{content:"";width:1px;height:40px;background:linear-gradient(var(--ink),transparent);animation:cue 2s var(--ease) infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* gateway: expanding image */
+.gateway{padding:160px 48px 120px}
+.gwhead{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:60px;flex-wrap:wrap}
+.gwframe{position:relative;height:72vh;min-height:460px;border-radius:28px;overflow:hidden;clip-path:inset(18% 12% 18% 12% round 40px);transition:clip-path 1.4s var(--ease)}
+.gwframe.in{clip-path:inset(0 0 0 0 round 28px)}
+.gwframe .art{height:100%;border-radius:0;box-shadow:none}
+.gwframe .art img{display:none}
+.gwtag{position:absolute;left:28px;top:28px;background:rgba(255,255,255,.92);color:var(--ink);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:500;z-index:2}
+.gwpop{position:absolute;right:28px;bottom:28px;background:#fff;border-radius:18px;padding:18px 20px;width:260px;box-shadow:0 20px 50px rgba(0,0,0,.2);transform:translateY(20px) scale(.96);opacity:0;transition:all .9s var(--ease) .6s;z-index:2}
+.gwframe.in .gwpop{transform:none;opacity:1}
+.gwpop b{font-size:15px}
+.gwpop p{font-size:13px;color:var(--muted);margin-top:4px}
+.gwpop .bar{height:6px;border-radius:9px;background:var(--line);margin-top:12px;overflow:hidden}
+.gwpop .bar i{display:block;height:100%;width:0;background:var(--ink);transition:width 1.6s var(--ease) 1s}
+.gwframe.in .gwpop .bar i{width:72%}
+
+/* trusted marquee */
+.trusted{padding:60px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
+.trusted p{text-align:center;font-size:13px;color:var(--muted);margin-bottom:28px}
+.marq{display:flex;width:max-content;animation:marq 32s linear infinite}
+.marq span{font-size:clamp(22px,2.6vw,34px);font-weight:600;letter-spacing:-.03em;color:#8a8a84;padding:0 48px;white-space:nowrap}
+.marq.rev{animation-direction:reverse;animation-duration:40s}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* two-up: floating cards */
+.split2{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;padding:160px 48px}
+.float-wrap{position:relative;height:620px}
+.float-wrap .art{position:absolute;width:var(--w);height:var(--h);left:var(--l);top:var(--t)}
+.pill{display:inline-block;padding:8px 14px;border-radius:999px;font-size:12px;margin-bottom:24px;background:var(--ink);color:#fff}
+.pill.y{background:var(--yellow);color:var(--ink)}
+.pill.o{background:var(--accent);color:#fff}
+.bullets{margin-top:36px;display:grid;gap:14px;max-width:420px}
+.bullets div{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;font-size:15px}
+
+/* sticky horizontal */
+.hscroll{height:320vh;position:relative}
+.hsticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.hhead{padding:0 48px;margin-bottom:48px;display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap}
+.htrack{display:flex;gap:28px;padding:0 48px;will-change:transform}
+.hitem{flex:0 0 340px;height:440px}
+.hitem .art{width:100%;height:100%}
+.hitem.wide{flex-basis:520px}
+.hcount{font-size:13px;color:var(--muted);margin-top:18px;font-variant-numeric:tabular-nums}
+
+/* scatter gallery */
+.scatter{position:relative;height:120vh;min-height:720px;margin:0 48px;border-radius:32px;background:#fff;overflow:hidden}
+.scatter .center{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:3;pointer-events:none;padding:0 20px}
+.scatter .center h2{max-width:900px}
+.scatter .center p{margin-top:22px;max-width:480px;color:var(--muted)}
+.tile{position:absolute;width:var(--s);height:calc(var(--s) * 1.25);left:var(--l);top:var(--t);border-radius:16px;transform:translate3d(0,var(--ty,80px),0) rotate(var(--r));opacity:0;transition:transform 1.3s var(--ease),opacity 1s;transition-delay:var(--d)}
+.tile.in{opacity:1;transform:translate3d(0,0,0) rotate(var(--r))}
+.tile .art{width:100%;height:100%;border-radius:16px;box-shadow:none}
+.scatter .wrap{position:absolute;inset:0;z-index:1}
+.scatter .center .btn{margin-top:30px;pointer-events:auto}
+
+/* dark grid */
+.dark{background:#0d0d0c;color:#f2f2ee;border-radius:36px;margin:0 48px;padding:120px 56px}
+.dark h2{max-width:780px}
+.dark .muted{color:#8f8f88}
+.dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:70px}
+.dcell{position:relative;aspect-ratio:1/1.15;border-radius:20px;overflow:hidden;transition:transform .6s var(--ease)}
+.dcell .art{position:absolute;inset:0;border-radius:0;box-shadow:none;transition:transform .9s var(--ease),filter .6s}
+.dcell:hover .art{transform:scale(1.08);filter:saturate(1.2)}
+.dcell .cap{position:absolute;left:16px;right:16px;bottom:14px;display:flex;justify-content:space-between;font-size:13px;color:#fff;z-index:2;opacity:0;transform:translateY(10px);transition:all .5s var(--ease)}
+.dcell:hover .cap{opacity:1;transform:none}
+.dcell:hover{transform:translateY(-6px)}
+.dtools{display:flex;justify-content:space-between;align-items:center;margin-top:48px;gap:20px;flex-wrap:wrap}
+.chip{display:inline-block;padding:9px 16px;border-radius:999px;font-size:13px;color:#d8d8d2;box-shadow:inset 0 0 0 1px #333;margin-right:8px;cursor:pointer;transition:all .3s}
+.chip.on,.chip:hover{background:#f2f2ee;color:#111;box-shadow:none}
+
+/* membership */
+.pricing{padding:170px 48px 120px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:70px}
+.plan{background:#fff;border-radius:26px;padding:34px;display:flex;flex-direction:column;gap:18px;transition:transform .6s var(--ease),box-shadow .6s;box-shadow:0 1px 0 var(--line)}
+.plan:hover{transform:translateY(-10px);box-shadow:0 30px 60px rgba(0,0,0,.1)}
+.plan.hot{background:var(--ink);color:#fff}
+.plan .price{font-size:64px;font-weight:600;letter-spacing:-.05em;line-height:1}
+.plan .price small{font-size:15px;font-weight:400;color:var(--muted);letter-spacing:0}
+.plan.hot .price small{color:#9a9a94}
+.plan ul{list-style:none;display:grid;gap:10px;font-size:15px;color:var(--muted)}
+.plan.hot ul{color:#cfcfc9}
+.plan ul li::before{content:"✓  ";color:var(--ink)}
+.plan.hot ul li::before{color:var(--yellow)}
+.plan .btn{margin-top:auto;justify-content:center}
+.plan.hot .btn{background:#fff;color:var(--ink)}
+
+/* yellow band */
+.band{background:var(--yellow);padding:34px 0;overflow:hidden;margin:0;position:relative}
+.band .marq span{font-size:clamp(34px,5vw,68px);color:var(--ink);letter-spacing:-.04em;font-weight:600;padding:0 36px}
+.band .marq span.dot{color:var(--ink);opacity:.4}
+
+/* final */
+.final{padding:140px 48px 120px;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.final .art{height:560px}
+.final .txt h2{margin-bottom:24px}
+footer{padding:60px 48px 40px;border-top:1px solid var(--line);display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;font-size:14px}
+footer h4{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:14px;font-weight:500}
+footer a{display:block;margin-bottom:10px;color:var(--ink);transition:opacity .3s}
+footer a:hover{opacity:.5}
+.legal{grid-column:1/-1;display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:30px;padding-top:24px;border-top:1px solid var(--line)}
+
+/* responsive */
+@media (max-width:900px){
+  nav{padding:16px 20px}.links{display:none}
+  .hero,.split2,.final{grid-template-columns:1fr;padding-left:20px;padding-right:20px}
+  .hero .stage{height:460px}
+  .card{width:150px;height:200px;margin:-100px 0 0 -75px}
+  section,.gateway,.pricing{padding-left:20px;padding-right:20px}
+  .dark{margin:0 14px;padding:70px 22px}
+  .dgrid{grid-template-columns:repeat(2,1fr)}
+  .pgrid{grid-template-columns:1fr}
+  .scatter{margin:0 14px}
+  footer{grid-template-columns:1fr 1fr}
+  .hitem{flex-basis:260px;height:340px}
+  .float-wrap{height:460px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .reveal,.fade,.split span,.tile,.card{opacity:1!important;transform:none!important;filter:none!important}
+  .gwframe{clip-path:none}
+}
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<nav id="nav">
+  <a href="#top" class="logo"><i></i><span data-brand>Brand</span></a>
+  <div class="links">
+    <a href="#gateway">Explore</a>
+    <a href="#vision">Sell</a>
+    <a href="#marketplace">Marketplace</a>
+    <a href="#membership">Membership</a>
+    <a href="#footer">Contact</a>
+  </div>
+  <div class="navr">
+    <a href="#" class="btn ghost">Log in</a>
+    <a href="#membership" class="btn">Join</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <div class="copy">
+    <p class="eyebrow fade" style="--d:200ms">Marketplace · Est. 2026</p>
+    <h1 class="typed" id="typed"></h1>
+    <p class="lede reveal" style="--d:1700ms;margin-top:26px">Showcase your work, sell it on your own terms, and find the pieces you have been looking for.</p>
+    <div class="ctas reveal" style="--d:1900ms">
+      <a href="#membership" class="btn">Start selling</a>
+      <a href="#gateway" class="btn ghost">Explore the gallery</a>
+    </div>
+    <div class="meta reveal" style="--d:2100ms">
+      <div><b data-count="12400">0</b>artists</div>
+      <div><b data-count="38">0</b>countries</div>
+      <div><b data-count="96">0</b>% sold through</div>
+    </div>
+  </div>
+  <div class="stage" id="heroStage"></div>
+  <div class="scrollcue">Scroll</div>
+</header>
+
+<!-- GATEWAY -->
+<section class="gateway" id="gateway">
+  <div class="gwhead">
+    <div>
+      <p class="eyebrow reveal">The gateway</p>
+      <h2 class="split" data-split>Gateway to<br>artist people.</h2>
+    </div>
+    <p class="lede reveal" style="--d:150ms">One place where makers meet collectors, with curated shelves, honest prices and a studio feel.</p>
+  </div>
+  <div class="gwframe fade" id="gwframe">
+    <div class="art" style="--a:#ffb199;--b:#ff5a36;--c:#c4321a" data-tag="Featured · Portrait series">
+      <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.35),transparent 40%)"></div>
+    </div>
+    <div class="gwtag">Now showing</div>
+    <div class="gwpop">
+      <b>Limited edition 1 of 12</b>
+      <p>Sold 9 of 12 pieces in the first week.</p>
+      <div class="bar"><i></i></div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUSTED -->
+<section class="trusted" aria-label="Trusted by">
+  <p>Trusted by galleries, studios and independent makers</p>
+  <div class="marq" id="marqTrust"></div>
+</section>
+
+<!-- TWO UP / FLOATING -->
+<section class="split2" id="sell">
+  <div>
+    <span class="pill">For artists</span>
+    <h2 class="split" data-split>Whether you are an artist or a buyer, we get it.</h2>
+    <p class="lede reveal" style="--d:200ms;margin-top:28px">Upload once, list everywhere. Set your price, keep the rights, and track every sale in one dashboard.</p>
+    <div class="bullets reveal" style="--d:300ms">
+      <div><span>Shipping, handled</span><span class="muted">Included</span></div>
+      <div><span>Payouts</span><span class="muted">Weekly</span></div>
+      <div><span>Buyer protection</span><span class="muted">On every order</span></div>
+    </div>
+  </div>
+  <div class="float-wrap" id="floatWrap"></div>
+</section>
+
+<!-- STICKY HORIZONTAL -->
+<section class="hscroll" id="vision">
+  <div class="hsticky">
+    <div class="hhead">
+      <div>
+        <p class="eyebrow">Our vision</p>
+        <h2>Built for any art, any medium.</h2>
+      </div>
+      <p class="lede">Painting, photography, ceramics, digital — every category gets the same care and the same spotlight.</p>
+    </div>
+    <div class="htrack" id="htrack"></div>
+    <p class="hcount" id="hcount">01 / 08</p>
+  </div>
+</section>
+
+<!-- SCATTER GALLERY -->
+<section class="scatter-section" id="people" style="padding:120px 0 0">
+  <div class="scatter" id="scatter">
+    <div class="wrap" id="scatterWrap"></div>
+    <div class="center">
+      <p class="eyebrow reveal">Community</p>
+      <h2 class="split" data-split>You will find yourself among us.</h2>
+      <p class="reveal" style="--d:200ms">Thousands of makers and collectors share work every day. Find your people and start a conversation.</p>
+      <a href="#membership" class="btn reveal" style="--d:300ms">Meet the community</a>
+    </div>
+  </div>
+</section>
+
+<!-- MARKETPLACE DARK -->
+<section style="padding:170px 0 0" id="marketplace">
+  <div class="dark">
+    <p class="eyebrow reveal" style="color:#8f8f88">Marketplace</p>
+    <h2 class="split" data-split>Marketplace for creativity.</h2>
+    <div class="dtools reveal">
+      <div id="chips"></div>
+      <span class="muted" style="font-size:13px">Sorted by newest</span>
+    </div>
+    <div class="dgrid" id="dgrid"></div>
+  </div>
+</section>
+
+<!-- MEMBERSHIP -->
+<section class="pricing" id="membership">
+  <p class="eyebrow reveal">Membership</p>
+  <h2 class="split" data-split>Simple plans that grow with you.</h2>
+  <div class="pgrid">
+    <div class="plan reveal" style="--d:0ms">
+      <h3>Starter</h3>
+      <div class="price">$0<small> / month</small></div>
+      <p class="muted">For getting your first pieces online.</p>
+      <ul><li>Up to 10 listings</li><li>Basic analytics</li><li>Community access</li></ul>
+      <a href="#" class="btn ghost">Choose Starter</a>
+    </div>
+    <div class="plan hot reveal" style="--d:120ms">
+      <h3>Studio</h3>
+      <div class="price">$12<small> / month</small></div>
+      <p>For working artists and small galleries.</p>
+      <ul><li>Unlimited listings</li><li>Featured placement</li><li>Priority payouts</li><li>Custom storefront</li></ul>
+      <a href="#" class="btn">Choose Studio</a>
+    </div>
+    <div class="plan reveal" style="--d:240ms">
+      <h3>Gallery</h3>
+      <div class="price">$19<small> / month</small></div>
+      <p class="muted">For teams and collectors at scale.</p>
+      <ul><li>Everything in Studio</li><li>Team seats</li><li>Dedicated support</li></ul>
+      <a href="#" class="btn ghost">Choose Gallery</a>
+    </div>
+  </div>
+</section>
+
+<!-- YELLOW BAND -->
+<section class="band" aria-hidden="true">
+  <div class="marq" id="marqBand"></div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final">
+  <div class="art reveal" style="--a:#d9f0ff;--b:#3f7cff;--c:#1b2fc9;--px:40%;--py2:35%" data-tag="New arrivals"></div>
+  <div class="txt">
+    <p class="eyebrow reveal">New arrivals</p>
+    <h2 class="split" data-split>Meet new people. Discover new art.</h2>
+    <p class="lede reveal" style="--d:200ms;margin:24px 0 32px">Join the marketplace and start with a free listing. Upgrade whenever you are ready.</p>
+    <a href="#membership" class="btn reveal" style="--d:300ms">Join today</a>
+  </div>
+</section>
+
+<footer id="footer">
+  <div>
+    <div class="logo"><i></i><span data-brand>Brand</span></div>
+    <p class="muted" style="margin-top:14px;max-width:320px">A marketplace for independent artists and the people who collect their work.</p>
+  </div>
+  <div><h4>Explore</h4><a href="#gateway">Gallery</a><a href="#marketplace">Marketplace</a><a href="#membership">Membership</a></div>
+  <div><h4>Company</h4><a href="#">About</a><a href="#">Careers</a><a href="#">Press</a></div>
+  <div><h4>Support</h4><a href="#">Help center</a><a href="#">Contact</a><a href="#">Status</a></div>
+  <div class="legal"><span>© 2026 Brand. All rights reserved.</span><span>Privacy · Terms</span></div>
+</footer>
+
+<script>
+/* ---- brand config: change this one object to rebrand the whole page ---- */
+const BRAND = { name: "Brand" };
+document.querySelectorAll("[data-brand]").forEach(el => el.textContent = BRAND.name);
+
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+/* ---- art placeholders: gradient tiles, no third-party images ---- */
+const PALETTE = [
+  ["#ffb199","#ff5a36","#c4321a"], ["#e6f25c","#9bd13a","#2f7a1c"], ["#c7b8ff","#6a4cff","#2a1a8c"],
+  ["#ffd6e7","#ff3d8b","#8a0f43"], ["#b8f0e0","#1fb38c","#0b5b48"], ["#ffe49a","#ffab1a","#8a4b00"],
+  ["#d9f0ff","#3f7cff","#1b2fc9"], ["#f0c9ff","#b43dff","#4a0f7a"]
+];
+const TAGS = ["Portrait · 2026","Still life · Oil","Ceramic · Glaze","Photo · Print","Digital · Loop","Sculpture · Bronze","Textile · Woven","Mixed media"];
+function artHTML(i, tag = TAGS[i % TAGS.length]) {
+  const [a,b,c] = PALETTE[i % PALETTE.length];
+  const px = 20 + (i * 37) % 60, py = 20 + (i * 53) % 60;
+  return `<div class="art" style="--a:${a};--b:${b};--c:${c};--px:${px}%;--py2:${py}%" data-tag="${tag}"></div>`;
+}
+
+/* ---- hero: typed headline, then cards fan out ---- */
+const typed = $("#typed");
+const lines = ["A place to", "display your masterpiece."];
+let li = 0, ci = 0, out = ["", ""];
+function type() {
+  if (li >= lines.length) { typed.classList.add("done"); return; }
+  if (ci < lines[li].length) {
+    out[li] += lines[li][ci++];
+    typed.innerHTML = out.map((t,i)=> i===li ? t : (i<li ? lines[i] : "")).join("<br>");
+    setTimeout(type, 55 + Math.random() * 60);
+  } else { li++; ci = 0; setTimeout(type, 260); }
+}
+typed.innerHTML = "";
+setTimeout(type, 300);
+
+const stage = $("#heroStage");
+const heroFan = [
+  {x:"-190px",y:"-30px",r:"-12deg"},{x:"-95px",y:"40px",r:"-6deg"},{x:"0px",y:"0px",r:"0deg"},
+  {x:"95px",y:"-45px",r:"7deg"},{x:"190px",y:"25px",r:"13deg"}
+];
+heroFan.forEach((f,i)=>{
+  const d = document.createElement("div");
+  d.className = "card";
+  d.style.setProperty("--x", f.x); d.style.setProperty("--y", f.y); d.style.setProperty("--r", f.r);
+  d.dataset.speed = (i%2 ? 0.12 : 0.22);
+  d.innerHTML = artHTML(i+2);
+  stage.appendChild(d);
+});
+setTimeout(() => {
+  $$(".card", stage).forEach((c,i)=>{ c.classList.add("show"); setTimeout(()=>c.classList.add("fan"), 120*i); });
+}, 1400);
+
+/* ---- trusted + band marquees ---- */
+const brands = ["Northlight","Atelier Vale","Field & Frame","Morrow Press","Kiln House","Paper Tiger","Hallow Studio","Lumen Co."];
+const fill = el => { el.innerHTML = [...brands,...brands].map(b=>`<span>${b}</span>`).join(""); };
+fill($("#marqTrust"));
+const bandWords = ["Discover","New art","Sell with confidence","Inspired by people","Original work"];
+$("#marqBand").innerHTML = [...bandWords,...bandWords].map(w=>`<span>${w}</span><span class="dot">✺</span>`).join("");
+$("#marqBand").classList.add("rev");
+
+/* ---- split headlines into word spans ---- */
+$$("[data-split]").forEach(el => {
+  const words = el.innerHTML.trim().split(/\s+/);
+  el.classList.add("split");
+  el.innerHTML = words.map((w,i)=>`<span style="--i:${i}">${w}</span>`).join(" ");
+});
+
+/* ---- floating cards in the two-up section ---- */
+const floatSpec = [
+  {w:"220px",h:"290px",l:"4%",t:"6%",r:"-4deg",s:0.10},
+  {w:"190px",h:"240px",l:"52%",t:"2%",r:"6deg",s:-0.08},
+  {w:"240px",h:"200px",l:"22%",t:"48%",r:"-2deg",s:0.16},
+  {w:"160px",h:"210px",l:"66%",t:"52%",r:"9deg",s:-0.12}
+];
+const fw = $("#floatWrap");
+floatSpec.forEach((f,i)=>{
+  const d = document.createElement("div");
+  d.className = "float";
+  d.style.cssText = `--w:${f.w};--h:${f.h};--l:${f.l};--t:${f.t};--r:${f.r}`;
+  d.dataset.speed = f.s;
+  d.innerHTML = artHTML(i+3);
+  fw.appendChild(d);
+});
+
+/* ---- horizontal items ---- */
+const hitems = [
+  ["Portrait study",0,false],["Ceramic set",1,true],["Night print",2,false],["Bronze figure",5,false],
+  ["Woven piece",6,true],["Still life",4,false],["Digital loop",7,false],["Studio view",3,true]
+];
+$("#htrack").innerHTML = hitems.map(([t,i,w],k)=>`<div class="hitem ${w?"wide":""}">${artHTML(i,t)}</div>`).join("");
+const hcount = $("#hcount");
+
+/* ---- scatter gallery tiles ---- */
+const sc = $("#scatterWrap");
+const spots = [
+  [6,8,"14%",9,"-6deg"],[20,4,"32%",6,"4deg"],[7,46,"6%",13,"-3deg"],[24,52,"26%",9,"7deg"],
+  [4,80,"16%",12,"-5deg"],[18,76,"36%",6,"2deg"],[60,6,"62%",12,"5deg"],[78,10,"80%",7,"-4deg"],
+  [56,50,"70%",9,"-2deg"],[80,58,"84%",12,"6deg"],[62,82,"58%",8,"3deg"],[84,84,"76%",10,"-7deg"]
+];
+spots.forEach(([t,l,s,k,r],i)=>{
+  const d = document.createElement("div");
+  d.className = "tile";
+  d.style.cssText = `--t:${t}%;--l:${l}%;--s:${s};--r:${r};--d:${k*80}ms;--ty:${60+i*6}px`;
+  d.dataset.i = i;
+  d.innerHTML = artHTML(i+1);
+  sc.appendChild(d);
+});
+
+/* ---- dark grid + chips ---- */
+const cats = ["All","Painting","Photography","Ceramics","Sculpture","Digital","Textile"];
+$("#chips").innerHTML = cats.map((c,i)=>`<span class="chip ${i?"":"on"}">${c}</span>`).join("");
+$$("#chips .chip").forEach(ch => ch.addEventListener("click", ()=>{
+  $$("#chips .chip").forEach(x=>x.classList.remove("on")); ch.classList.add("on");
+}));
+const dcaps = ["Harbor, 2026","Glaze study no. 4","Quiet hour","Bronze 02","Field notes","Loop, 14 sec","Woven river","Night market","Blue hour","Clay vessel"];
+$("#dgrid").innerHTML = dcaps.slice(0,8).map((c,i)=>
+  `<div class="dcell reveal" style="--d:${i*70}ms">${artHTML(i+4,c)}<div class="cap"><span>${c}</span><span>€${(40+i*35)}</span></div></div>`
+).join("");
+
+/* ---- counters ---- */
+const counted = new WeakSet();
+function countUp(el){
+  if (counted.has(el)) return; counted.add(el);
+  const end = +el.dataset.count, dur = 1600, t0 = performance.now();
+  const step = now => {
+    const p = Math.min((now - t0)/dur, 1), e = 1 - Math.pow(1-p,3);
+    el.textContent = Math.round(end * e).toLocaleString();
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+$$("[data-count]").forEach(el => el.textContent = "0");
+
+/* ---- reveal observer ---- */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    el.classList.add("in");
+    $$("[data-count]", el).forEach(countUp);
+    if (el.matches("[data-count]")) countUp(el);
+    if (el.classList.contains("tile") || el.classList.contains("dcell")) {}
+    io.unobserve(el);
+  });
+}, { threshold: 0.18, rootMargin: "0px 0px -6% 0px" });
+
+$$(".reveal,.fade,.split,.gwframe,.tile,.dcell,.reveal.art,.final .art").forEach(el => io.observe(el));
+$$(".scatter .tile").forEach(el => io.observe(el));
+$$(".hero .meta").forEach(el => { const obs = new IntersectionObserver(()=>{}); });
+// counters start once the hero meta is visible
+setTimeout(() => $$("[data-count]").forEach(countUp), 2300);
+
+/* ---- scroll engine: progress, nav, parallax, horizontal track, scatter ---- */
+const nav = $("#nav"), bar = $("#progress");
+const htrack = $("#htrack"), hsec = $(".hscroll");
+const floats = $$(".float"), heroCards = $$(".card");
+const scatterTiles = $$(".tile");
+
+function frame(){
+  const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+  bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+  nav.classList.toggle("scrolled", y > 40);
+
+  if (!reduce) {
+    const vh = innerHeight;
+    // hero card parallax (fan position stays intact through its own transform)
+    heroCards.forEach(c => {
+      const sp = parseFloat(c.dataset.speed) || 0;
+      c.style.setProperty("--py", (-y * sp).toFixed(1) + "px");
+    });
+    // floating cards in two-up section
+    const sw = $(".split2").getBoundingClientRect();
+    if (sw.top < vh && sw.bottom > 0) {
+      const prog = (vh - sw.top) / (vh + sw.height);
+      floats.forEach(f => {
+        const sp = parseFloat(f.dataset.speed);
+        f.style.setProperty("--py", ((prog - 0.5) * 160 * sp * 6).toFixed(1) + "px");
+      });
+    }
+    // sticky horizontal track
+    const hr = hsec.getBoundingClientRect();
+    const range = hsec.offsetHeight - vh;
+    const p = Math.min(Math.max(-hr.top / range, 0), 1);
+    const travel = htrack.scrollWidth - innerWidth + 96;
+    htrack.style.transform = `translate3d(${(-p * travel).toFixed(1)}px,0,0)`;
+    const idx = Math.min(hitems.length, Math.max(1, Math.round(p * (hitems.length - 1)) + 1));
+    hcount.textContent = `${String(idx).padStart(2,"0")} / ${String(hitems.length).padStart(2,"0")}`;
+  }
+  ticking = false;
+}
+let ticking = false;
+addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
+addEventListener("resize", frame);
+frame();
+
+/* ---- scatter: tiles drift on scroll inside the sticky frame ---- */
+const sEl = $("#scatter");
+addEventListener("scroll", () => {
+  if (reduce) return;
+  const r = sEl.getBoundingClientRect();
+  const p = Math.min(Math.max((innerHeight - r.top) / (r.height + innerHeight), 0), 1);
+  scatterTiles.forEach((t,i) => { t.style.setProperty("--ty", (60 + i*6 - p*(60 + i*6)*1.2).toFixed(1) + "px"); });
+}, { passive: true });
+
+/* ---- hover-follow on the gateway frame (subtle) ---- */
+if (!reduce) {
+  const gw = $("#gwframe");
+  gw.addEventListener("mousemove", e => {
+    const b = gw.getBoundingClientRect();
+    const x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5;
+    gw.querySelector(".art").style.transform = `scale(1.04) translate(${x*-14}px, ${y*-14}px)`;
+  });
+  gw.addEventListener("mouseleave", () => gw.querySelector(".art").style.transform = "");
+}
+</script>
+</body>
+</html>
