@@ -759,7 +759,7 @@ export const KineticSections: React.FC<KineticSectionsProps> = ({
               referrerPolicy="no-referrer"
               animate={{ y: [-4, 4, -4], rotate: [-4, 4, -4] }}
               transition={{ repeat: Infinity, duration: 5.5, ease: 'easeInOut' }}
-              className="inline-block w-9 h-9 sm:w-12 sm:h-12 rounded-xl object-cover align-middle mx-1 border border-black/10 shadow-sm pointer-events-none select-none"
+              className="inline-block w-12 h-12 sm:w-14 sm:h-14 rounded-xl object-cover align-middle mx-1 border border-black/10 shadow-sm pointer-events-none select-none"
             />{' '}
             or managing{' '}
             <span className="text-[#9CA3AF]">farmland</span>{' '}
@@ -769,7 +769,7 @@ export const KineticSections: React.FC<KineticSectionsProps> = ({
               referrerPolicy="no-referrer"
               animate={{ y: [4, -4, 4], rotate: [3, -4, 3] }}
               transition={{ repeat: Infinity, duration: 6.2, ease: 'easeInOut' }}
-              className="inline-block w-9 h-9 sm:w-12 sm:h-12 rounded-xl object-cover align-middle mx-1 border border-black/10 shadow-sm pointer-events-none select-none"
+              className="inline-block w-12 h-12 sm:w-14 sm:h-14 rounded-xl object-cover align-middle mx-1 border border-black/10 shadow-sm pointer-events-none select-none"
             />{' '}
             Agrithon connects you to{' '}
             <span className="text-[#9CA3AF]">certified science</span>{' '}
@@ -779,7 +779,7 @@ export const KineticSections: React.FC<KineticSectionsProps> = ({
               referrerPolicy="no-referrer"
               animate={{ y: [-3, 5, -3], rotate: [-3, 5, -3] }}
               transition={{ repeat: Infinity, duration: 5.8, ease: 'easeInOut' }}
-              className="inline-block w-9 h-9 sm:w-12 sm:h-12 rounded-xl object-cover align-middle mx-1 border border-black/10 shadow-sm pointer-events-none select-none"
+              className="inline-block w-12 h-12 sm:w-14 sm:h-14 rounded-xl object-cover align-middle mx-1 border border-black/10 shadow-sm pointer-events-none select-none"
             />{' '}
             &amp; sanitation.
           </div>

@@ -52,7 +52,7 @@ export const BeforeAfterLivingSection: React.FC<BeforeAfterLivingSectionProps> =
     <section
       id="soil-lab"
       ref={sectionRef}
-      className="relative h-[235vh] sm:h-[270vh] bg-white border-t border-black/6"
+      className="relative h-[180vh] sm:h-[270vh] bg-white border-t border-black/6"
     >
       <div className="sticky top-0 h-screen overflow-hidden flex flex-col justify-center px-4 sm:px-6 max-w-6xl mx-auto pt-16 sm:pt-20 pb-5 sm:pb-7">
         <motion.div

@@ -84,7 +84,7 @@ export const StickyServicesDeck: React.FC<StickyServicesDeckProps> = ({
     <section
       id="services-showcase"
       ref={sectionRef}
-      className="relative h-[260vh] sm:h-[320vh] bg-white border-t border-black/6"
+      className="relative h-[200vh] sm:h-[320vh] bg-white border-t border-black/6"
     >
       <div
         ref={stickyRef}

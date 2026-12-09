@@ -58,11 +58,21 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
         setLoading(false);
         setStatusMessage('');
       },
-      () => {
+      (error) => {
         setLoading(false);
-        setStatusMessage('Location permission declined. Type your village, road, or district below.');
+        let errorMsg = 'Location permission declined. Type your village, road, or district below.';
+        
+        if (error.code === error.PERMISSION_DENIED) {
+          errorMsg = 'Location access denied. Please enable location in your browser settings or type your area below.';
+        } else if (error.code === error.POSITION_UNAVAILABLE) {
+          errorMsg = 'Location unavailable. Please check your GPS is enabled or type your area below.';
+        } else if (error.code === error.TIMEOUT) {
+          errorMsg = 'Location request timed out. Type your village, road, or district below.';
+        }
+        
+        setStatusMessage(errorMsg);
       },
-      { enableHighAccuracy: true, timeout: 10000 }
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
   };
 
